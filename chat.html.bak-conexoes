@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCP Local</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap">
+<style>
+  :root {
+    --bg: #faf9f5; --side: #f5f4ee; --surf: #ffffff; --surf2: #f0eee6; --hover: #ebe9e0;
+    --line: #e6e3d8; --line2: #d9d5c7;
+    --txt: #1f1e1d; --txt2: #3d3929; --mut: #73726c; --dim: #a3a199;
+    --acc: #c96442; --acc-h: #b4552f; --accbg: rgba(201,100,66,.10); --acctx: #ffffff;
+    --bubble: #f0eee6;
+    --ok: #4d8b5a; --okbg: rgba(77,139,90,.12);
+    --warn: #b7791f; --warnbg: rgba(214,158,46,.12); --warnln: rgba(214,158,46,.45);
+    --bad: #c0392b; --badbg: rgba(192,57,43,.09);
+    --info: #3f6fb5; --infobg: rgba(63,111,181,.10);
+    --code: #f5f4ee;
+    --shadow: 0 1px 2px rgba(31,30,29,.04), 0 4px 18px rgba(31,30,29,.06);
+    --sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+    --mono: "Cascadia Code", Consolas, ui-monospace, monospace;
+  }
+  :root[data-theme="dark"] {
+    --bg: #262624; --side: #1f1e1d; --surf: #30302e; --surf2: #393937; --hover: #2f2f2c;
+    --line: #3a3935; --line2: #4a4943;
+    --txt: #f5f4ef; --txt2: #e5e3da; --mut: #a6a39a; --dim: #75736c;
+    --acc: #d97757; --acc-h: #e3896b; --accbg: rgba(217,119,87,.14); --acctx: #ffffff;
+    --bubble: #141413;
+    --ok: #7cc28a; --okbg: rgba(124,194,138,.13);
+    --warn: #e0b15a; --warnbg: rgba(224,177,90,.12); --warnln: rgba(224,177,90,.4);
+    --bad: #f08a7e; --badbg: rgba(240,138,126,.12);
+    --info: #8db4f0; --infobg: rgba(141,180,240,.12);
+    --code: #1f1e1d;
+    --shadow: 0 1px 2px rgba(0,0,0,.2), 0 6px 22px rgba(0,0,0,.25);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #262624; --side: #1f1e1d; --surf: #30302e; --surf2: #393937; --hover: #2f2f2c;
+      --line: #3a3935; --line2: #4a4943;
+      --txt: #f5f4ef; --txt2: #e5e3da; --mut: #a6a39a; --dim: #75736c;
+      --acc: #d97757; --acc-h: #e3896b; --accbg: rgba(217,119,87,.14); --acctx: #ffffff;
+      --bubble: #141413;
+      --ok: #7cc28a; --okbg: rgba(124,194,138,.13);
+      --warn: #e0b15a; --warnbg: rgba(224,177,90,.12); --warnln: rgba(224,177,90,.4);
+      --bad: #f08a7e; --badbg: rgba(240,138,126,.12);
+      --info: #8db4f0; --infobg: rgba(141,180,240,.12);
+      --code: #1f1e1d;
+      --shadow: 0 1px 2px rgba(0,0,0,.2), 0 6px 22px rgba(0,0,0,.25);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; font: 14px/1.55 var(--sans); background: var(--bg); color: var(--txt); display: flex; overflow: hidden; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0; }
+  a { color: inherit; text-decoration: none; }
+  svg { flex-shrink: 0; }
+  .ico { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------- barra lateral ---------- */
+  aside { width: 268px; flex-shrink: 0; background: var(--side); border-right: 1px solid var(--line); display: flex; flex-direction: column; transition: margin-left .22s ease; z-index: 20; }
+  body.fechada aside { margin-left: -268px; }
+  .side-top { display: flex; align-items: center; justify-content: space-between; padding: 14px 12px 10px 16px; }
+  .brand { display: flex; align-items: center; gap: 9px; font: 500 17px var(--serif); letter-spacing: -.01em; }
+  .spark { width: 26px; height: 26px; color: var(--acc); }
+  .iconbtn { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; color: var(--mut); transition: background .12s, color .12s; }
+  .iconbtn:hover { background: var(--hover); color: var(--txt); }
+  .side-nav { padding: 4px 8px; display: flex; flex-direction: column; gap: 1px; }
+  .nav { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border-radius: 9px; font-size: 13.5px; color: var(--txt2); transition: background .12s; text-align: left; width: 100%; }
+  .nav:hover { background: var(--hover); }
+  .nav.novo { font-weight: 500; color: var(--txt); }
+  .nav.novo .plus { width: 24px; height: 24px; border-radius: 50%; background: var(--acc); color: var(--acctx); display: grid; place-items: center; margin-left: -3px; }
+  .nav.novo:hover .plus { background: var(--acc-h); }
+  .sec { padding: 18px 18px 6px; font-size: 11.5px; font-weight: 500; color: var(--mut); }
+  .sites { padding: 0 8px; display: flex; flex-direction: column; gap: 1px; overflow-y: auto; }
+  .site { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 9px; cursor: pointer; transition: background .12s; }
+  .site:hover { background: var(--hover); }
+  .site.sel { background: var(--surf2); }
+  .badge-site { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; font-size: 11px; font-weight: 600; background: var(--surf); border: 1px solid var(--line); color: var(--txt2); flex-shrink: 0; }
+  .site.sel .badge-site { border-color: var(--acc); color: var(--acc); }
+  .site .nm { flex: 1; min-width: 0; line-height: 1.3; }
+  .site .nm b { display: block; font-size: 13.5px; font-weight: 500; }
+  .site .nm span { font-size: 11.5px; color: var(--mut); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); flex-shrink: 0; }
+  .dot.pronto { background: var(--ok); box-shadow: 0 0 0 3px var(--okbg); }
+  .dot.precisa_voce { background: var(--warn); box-shadow: 0 0 0 3px var(--warnbg); animation: pulse 1.2s infinite; }
+  .dot.abrindo { background: var(--info); animation: pulse 1.2s infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .side-foot { margin-top: auto; padding: 10px 8px 12px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 1px; }
+  .side-foot .nav { height: 32px; font-size: 12.5px; color: var(--mut); }
+  .side-foot .nav:hover { color: var(--txt); }
+  .chip { display: flex; align-items: center; gap: 9px; padding: 6px 10px 8px; font-size: 12px; color: var(--mut); }
+
+  /* ---------- área principal ---------- */
+  main { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
+  header.top { height: 54px; flex-shrink: 0; display: flex; align-items: center; gap: 6px; padding: 0 14px; }
+  .abrir-side { display: none; }
+  body.fechada .abrir-side { display: grid; }
+  .picker { position: relative; }
+  .picker-btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px 0 12px; border-radius: 10px; font: 500 15px var(--sans); transition: background .12s; }
+  .picker-btn:hover, .picker.open .picker-btn { background: var(--hover); }
+  .picker-btn .chev { width: 15px; height: 15px; color: var(--mut); transition: transform .15s; }
+  .picker.open .chev { transform: rotate(180deg); }
+  .menu { position: absolute; top: 42px; left: 0; min-width: 270px; padding: 6px; border-radius: 14px; background: var(--surf); border: 1px solid var(--line); box-shadow: var(--shadow); display: none; z-index: 30; }
+  .picker.open .menu { display: block; }
+  .menu .lbl { padding: 6px 10px 4px; font-size: 11.5px; color: var(--mut); }
+  .opt { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border-radius: 9px; text-align: left; }
+  .opt:hover { background: var(--hover); }
+  .opt .nm { flex: 1; line-height: 1.3; }
+  .opt .nm b { display: block; font-weight: 500; font-size: 13.5px; }
+  .opt .nm span { font-size: 11.5px; color: var(--mut); }
+  .opt .check { width: 16px; height: 16px; color: var(--acc); visibility: hidden; }
+  .opt.sel .check { visibility: visible; }
+  .status { display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 10px; border-radius: 999px; font-size: 12px; color: var(--mut); background: var(--surf2); }
+  .spacer { flex: 1; }
+  .ghost { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line2); font-size: 12.5px; color: var(--txt2); background: var(--surf); transition: background .12s; }
+  .ghost:hover { background: var(--hover); }
+
+  .banner { max-width: 768px; width: calc(100% - 32px); margin: 4px auto 0; padding: 11px 14px; border-radius: 12px; display: flex; gap: 12px; align-items: center; font-size: 13px; color: var(--txt2); }
+  .banner.warn { background: var(--warnbg); border: 1px solid var(--warnln); }
+  .banner.bad { background: var(--badbg); border: 1px solid var(--bad); }
+  .banner .grow { flex: 1; }
+  .banner .mut { color: var(--mut); }
+  .btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border-radius: 9px; font-weight: 500; font-size: 13px; background: var(--txt); color: var(--bg); transition: opacity .12s; white-space: nowrap; }
+  .btn:hover { opacity: .88; }
+  .btn.acc { background: var(--acc); color: var(--acctx); }
+
+  #feed { flex: 1; overflow-y: auto; padding: 18px 0 8px; }
+  .wrap { max-width: 768px; margin: 0 auto; padding: 0 24px; }
+
+  /* tela inicial: saudação + caixa no meio, como no Claude */
+  main.vazio #feed { flex: 0 0 auto; padding: 0; }
+  main.vazio { justify-content: flex-start; }
+  main.vazio .center { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-bottom: 12vh; }
+  .center { display: contents; }
+  #hero { display: none; text-align: center; padding: 0 24px 26px; }
+  main.vazio #hero { display: block; }
+  #hero h2 { margin: 0; font: 400 clamp(28px, 4.2vw, 40px)/1.2 var(--serif); letter-spacing: -.015em; color: var(--txt); display: inline-flex; align-items: center; gap: 14px; }
+  #hero h2 .spark { width: 34px; height: 34px; }
+  #hero p { margin: 10px 0 0; color: var(--mut); font-size: 14px; }
+  .sugs { display: none; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 768px; margin: 14px auto 0; padding: 0 24px; }
+  main.vazio .sugs { display: flex; }
+  .sug { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 13px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--txt2); font-size: 13px; transition: background .12s, border-color .12s; }
+  .sug:hover { background: var(--hover); border-color: var(--line2); }
+  .sug .ico { width: 15px; height: 15px; color: var(--mut); }
+
+  /* mensagens */
+  .msg { margin: 0 0 26px; }
+  .msg.usuario { display: flex; justify-content: flex-end; }
+  .bubble { max-width: 82%; padding: 10px 16px; border-radius: 18px; background: var(--bubble); color: var(--txt); white-space: pre-wrap; word-wrap: break-word; font-size: 14.5px; }
+  .msg.ia .who { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--mut); margin-bottom: 6px; font-weight: 500; }
+  .msg.ia .who .spark { width: 18px; height: 18px; }
+  .md { font: 16px/1.68 var(--serif); color: var(--txt); }
+  .md p { margin: 0 0 12px; } .md p:last-child { margin-bottom: 0; }
+  .md b { font-weight: 600; }
+  .md pre { background: var(--code); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; overflow-x: auto; font: 12.5px/1.55 var(--mono); margin: 0 0 12px; }
+  .md code { background: var(--surf2); padding: 1px 6px; border-radius: 5px; font: 13px var(--mono); }
+  .md ul { margin: 0 0 12px; padding-left: 22px; } .md li { margin: 3px 0; }
+
+  /* cartões de ferramenta */
+  .tool { margin: 10px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surf); overflow: hidden; font-family: var(--sans); }
+  .tool.confirmar, .tool.limite { border-color: var(--warnln); }
+  .tool.erro { border-color: var(--bad); }
+  .tool .th { display: flex; align-items: center; gap: 10px; padding: 9px 12px; cursor: pointer; transition: background .12s; }
+  .tool .th:hover { background: var(--hover); }
+  .tool .th .ico { width: 16px; height: 16px; color: var(--mut); }
+  .tool .tn { font: 500 12.5px var(--mono); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tool .tn small { color: var(--dim); font-weight: 400; }
+  .tool .seta { width: 14px; height: 14px; color: var(--dim); transition: transform .15s; }
+  .tool.open .seta { transform: rotate(90deg); }
+  .badge { font-size: 11px; font-weight: 500; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  .badge.ok { background: var(--okbg); color: var(--ok); }
+  .badge.erro { background: var(--badbg); color: var(--bad); }
+  .badge.executando, .badge.gerando, .badge.aguardando { background: var(--infobg); color: var(--info); }
+  .badge.confirmar, .badge.limite { background: var(--warnbg); color: var(--warn); }
+  .tool .tb { display: none; border-top: 1px solid var(--line); padding: 10px 12px; font-size: 12.5px; }
+  .tool.open .tb { display: block; }
+  .kv { display: grid; grid-template-columns: 110px 1fr; gap: 4px 10px; margin-bottom: 8px; }
+  .kv b { color: var(--mut); font: 500 12px var(--mono); }
+  .kv span { font: 12px var(--mono); white-space: pre-wrap; word-break: break-all; max-height: 160px; overflow: auto; }
+  .res { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: 12px/1.45 var(--mono); white-space: pre-wrap; max-height: 220px; overflow: auto; color: var(--txt2); }
+  .confirmbar { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-top: 1px solid var(--warnln); background: var(--warnbg); font-size: 12.5px; color: var(--txt2); }
+  .confirmbar .grow { flex: 1; }
+  .typing { display: inline-flex; gap: 5px; padding: 8px 0; } .typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--acc); animation: blink 1.2s infinite; } .typing i:nth-child(2) { animation-delay: .2s; } .typing i:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .2 } 40% { opacity: 1 } }
+
+  /* caixa de mensagem */
+  footer.composer { flex-shrink: 0; padding: 6px 0 14px; }
+  .box { max-width: 768px; margin: 0 auto; padding: 0 16px; }
+  .inputwrap { padding: 12px 12px 10px 16px; border-radius: 20px; background: var(--surf); border: 1px solid var(--line2); box-shadow: var(--shadow); transition: border-color .15s, box-shadow .15s; }
+  .inputwrap:focus-within { border-color: var(--dim); }
+  textarea { display: block; width: 100%; resize: none; border: 0; outline: 0; background: transparent; color: var(--txt); font: 15px/1.5 var(--sans); max-height: 240px; min-height: 26px; padding: 2px 0 8px; }
+  textarea::placeholder { color: var(--dim); }
+  .bar { display: flex; align-items: center; gap: 8px; }
+  .pill { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); font-size: 12.5px; color: var(--mut); transition: background .12s; }
+  .pill:hover { background: var(--hover); color: var(--txt); }
+  .send { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: var(--acc); color: var(--acctx); transition: background .12s, opacity .12s; }
+  .send:hover { background: var(--acc-h); }
+  .send:disabled { opacity: .4; cursor: default; }
+  .hint { text-align: center; font-size: 11.5px; color: var(--dim); margin-top: 8px; }
+  main.vazio .hint { display: none; }
+
+  /* ---------- aba Conexões ---------- */
+  .nav.sel { background: var(--surf2); color: var(--txt); font-weight: 500; }
+  .nav .cnt { margin-left: auto; font-size: 11px; color: var(--mut); background: var(--surf); border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; line-height: 18px; }
+  #viewCon { display: none; flex: 1; overflow-y: auto; padding: 8px 0 40px; }
+  main.con #viewCon { display: block; }
+  main.con .center, main.con #banner, main.con .picker, main.con #status { display: none !important; }
+  .con-titulo { display: none; font: 400 19px var(--serif); padding-left: 6px; }
+  main.con .con-titulo { display: block; }
+  .cwrap { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+  .cwrap h2 { margin: 18px 0 4px; font: 400 30px/1.2 var(--serif); letter-spacing: -.01em; }
+  .cwrap > p { margin: 0 0 22px; color: var(--mut); }
+  .grupo { margin: 26px 0 10px; font-size: 12px; font-weight: 500; color: var(--mut); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+  .card { background: var(--surf); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .card.sel { border-color: var(--acc); }
+  .card-h { display: flex; align-items: center; gap: 11px; }
+  .card-h .badge-site { width: 34px; height: 34px; border-radius: 9px; font-size: 13px; }
+  .card-h .nm { flex: 1; min-width: 0; line-height: 1.3; }
+  .card-h .nm b { display: block; font-weight: 500; font-size: 14.5px; }
+  .card-h .nm span { font-size: 12px; color: var(--mut); }
+  .estado { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--txt2); }
+  .motivo { font-size: 12.5px; color: var(--warn); background: var(--warnbg); border-radius: 8px; padding: 7px 9px; }
+  .acoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+  .acoes .ghost { height: 30px; font-size: 12px; }
+  .acoes .btn { height: 30px; font-size: 12px; padding: 0 12px; }
+  .linha { display: flex; align-items: center; gap: 12px; background: var(--surf); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .linha + .linha { margin-top: 10px; }
+  .linha .ic { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: var(--surf2); color: var(--txt2); }
+  .linha .nm { flex: 1; min-width: 0; line-height: 1.35; }
+  .linha .nm b { display: block; font-weight: 500; }
+  .linha .nm span { font-size: 12.5px; color: var(--mut); }
+  .nota { margin-top: 26px; font-size: 12.5px; color: var(--mut); border-top: 1px solid var(--line); padding-top: 14px; }
+
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 8px); padding: 10px 16px; border-radius: 10px; background: var(--txt); color: var(--bg); font-size: 13px; opacity: 0; transition: .2s; pointer-events: none; z-index: 50; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .scrim { display: none; }
+
+  @media (max-width: 760px) {
+    aside { position: fixed; inset: 0 auto 0 0; box-shadow: var(--shadow); }
+    body:not(.aberta-mobile) aside { margin-left: -268px; }
+    body.aberta-mobile .scrim { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.3); z-index: 15; }
+    .abrir-side { display: grid !important; }
+    .fechar-side { display: none; }
+    .ghost .txt { display: none; }
+    .wrap { padding: 0 16px; }
+    .bubble { max-width: 90%; }
+  }
+  /* ---------- lista de conversas na lateral ---------- */
+  .busca { margin: 4px 8px 0; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--mut); }
+  .busca input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--txt); font: 13px var(--sans); }
+  .busca .ico { width: 15px; height: 15px; }
+  .chats { flex: 1; overflow-y: auto; padding: 0 8px 8px; }
+  .chats .grp { padding: 14px 10px 5px; font-size: 11.5px; font-weight: 500; color: var(--mut); }
+  .chat { position: relative; display: flex; align-items: center; gap: 9px; height: 34px; padding: 0 6px 0 8px; border-radius: 9px; cursor: pointer; font-size: 13.5px; color: var(--txt2); }
+  .chat:hover { background: var(--hover); }
+  .chat.sel { background: var(--surf2); color: var(--txt); }
+  .chat .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chat .del { width: 24px; height: 24px; border-radius: 6px; display: none; place-items: center; color: var(--mut); }
+  .chat:hover .del { display: grid; }
+  .chat .del:hover { background: var(--line); color: var(--bad); }
+  .chat .del .ico { width: 14px; height: 14px; }
+  .vazio-chats { padding: 18px 12px; font-size: 12.5px; color: var(--dim); text-align: center; }
+  /* ícones dos sites */
+  .si { width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; flex-shrink: 0; font: 700 9.5px/1 var(--sans); color: #fff; letter-spacing: -.02em; }
+  .si.g { width: 34px; height: 34px; border-radius: 10px; font-size: 13px; }
+  .si.m { width: 26px; height: 26px; border-radius: 8px; font-size: 10.5px; }
+  .si-deepseek { background: #4d6bfe; }
+  .si-qwen { background: #615ced; }
+  .si-gemini { background: linear-gradient(135deg, #4796e3, #9177c7 55%, #ca6673); }
+  .si-aistudio { background: #1a73e8; }
+  .si-zai { background: #1f1e1d; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+  .leitura { max-width: 768px; margin: 0 auto 14px; padding: 0 24px; }
+  .leitura div { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--mut); background: var(--surf2); border-radius: 10px; padding: 8px 12px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="spark" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.2c.4 0 .7.3.8.7l.9 5.1 4.1-3.2c.3-.3.8-.2 1.1.1.3.3.3.8 0 1.1l-3.2 4.1 5.1.9c.4.1.7.4.7.8s-.3.7-.7.8l-5.1.9 3.2 4.1c.3.3.2.8-.1 1.1-.3.3-.8.3-1.1 0l-4.1-3.2-.9 5.1c-.1.4-.4.7-.8.7s-.7-.3-.8-.7l-.9-5.1-4.1 3.2c-.3.3-.8.2-1.1-.1-.3-.3-.3-.8 0-1.1l3.2-4.1-5.1-.9c-.4-.1-.7-.4-.7-.8s.3-.7.7-.8l5.1-.9-3.2-4.1c-.3-.3-.2-.8.1-1.1.3-.3.8-.3 1.1 0l4.1 3.2.9-5.1c.1-.4.4-.7.8-.7z"/></symbol>
+  </defs>
+</svg>
+
+<aside>
+  <div class="side-top">
+    <div class="brand"><svg class="spark"><use href="#spark"/></svg>MCP Local</div>
+    <button class="iconbtn fechar-side" onclick="lateral()" title="Fechar barra lateral"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
+  </div>
+  <div class="side-nav">
+    <button class="nav novo" onclick="novaConversa()"><span class="plus"><svg class="ico" style="width:15px;height:15px;stroke-width:2.4" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Nova conversa</button>
+    <button class="nav" id="navCon" onclick="irPara(vista === 'conexoes' ? 'chat' : 'conexoes')"><svg class="ico" viewBox="0 0 24 24"><path d="M9 15l6-6M10.5 6.5l1.8-1.8a4.2 4.2 0 0 1 6 6l-1.8 1.8M13.5 17.5l-1.8 1.8a4.2 4.2 0 0 1-6-6l1.8-1.8"/></svg>Conexões<span class="cnt" id="cntCon">0/0</span></button>
+  </div>
+  <label class="busca"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="busca" placeholder="Buscar conversas" oninput="renderChats()"></label>
+  <div class="chats" id="chats"></div>
+  <div class="side-foot">
+    <div class="chip"><span class="dot" id="proxyDot"></span><span id="proxyTxt">Proxy MCP…</span></div>
+    <a class="nav" href="/monitor" target="_blank"><svg class="ico" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Monitor e ferramentas</a>
+    <button class="nav" onclick="tema()"><svg class="ico" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span id="temaTxt">Tema: automático</span></button>
+  </div>
+</aside>
+<div class="scrim" onclick="lateral()"></div>
+
+<main id="main" class="vazio">
+  <header class="top">
+    <button class="iconbtn abrir-side" onclick="lateral()" title="Abrir barra lateral"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
+    <span class="con-titulo">Conexões</span>
+    <div class="picker" id="picker">
+      <button class="picker-btn" onclick="menu(event)"><span id="pickerIc"></span><span id="titulo">Escolha um assistente</span><svg class="ico chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="menu" id="menu"></div>
+    </div>
+    <span class="status" id="status"><span class="dot"></span><span>—</span></span>
+    <div class="spacer"></div>
+    <button class="ghost" id="voltarChat" style="display:none" onclick="irPara('chat')"><svg class="ico" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><span class="txt">Voltar ao chat</span></button>
+  </header>
+  <div id="banner"></div>
+  <section id="viewCon"><div class="cwrap" id="conLista"></div></section>
+  <div class="center">
+    <div id="hero">
+      <h2><svg class="spark"><use href="#spark"/></svg><span id="saudacao">Boa noite</span></h2>
+      <p id="heroSub">A IA usa as ferramentas do seu PC (arquivos, terminal) pela extensão MCP Local.</p>
+    </div>
+    <div id="feed"><div class="wrap" id="lista"></div></div>
+    <div class="leitura" id="leitura" style="display:none"><div><svg class="ico" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg><span>Conversa salva. Escreva abaixo para continuar de onde parou.</span></div></div>
+    <footer class="composer">
+      <div class="box">
+        <div class="inputwrap">
+          <textarea id="txt" rows="1" placeholder="Como posso ajudar hoje?" onkeydown="tecla(event)" oninput="auto(this)"></textarea>
+          <div class="bar">
+            <button class="pill" onclick="menu(event)" title="Trocar de assistente"><span id="pillIc"></span><span id="pillTxt">—</span><span class="dot" id="pillDot"></span></button>
+            <div class="spacer"></div>
+            <button class="send" id="sendBtn" onclick="enviar()" title="Enviar (Enter)"><svg class="ico" style="stroke-width:2.3" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+          </div>
+        </div>
+        <div class="hint">Ferramentas rodam no seu PC · ações que alteram o PC pedem confirmação · automação de sites pode violar os termos deles</div>
+      </div>
+    </footer>
+    <div class="sugs" id="sugs">
+      <button class="sug" onclick="sugerir('Liste os arquivos da pasta C:\\Users\\Main\\Desktop\\MCP')"><svg class="ico" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Listar a pasta MCP</button>
+      <button class="sug" onclick="sugerir('Crie o arquivo C:\\Users\\Main\\Desktop\\MCP\\ola.txt com o texto: olá da ponte')"><svg class="ico" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15h6"/></svg>Criar um arquivo</button>
+      <button class="sug" onclick="sugerir('Mostre a versão do Node e do Python instalados no meu PC')"><svg class="ico" viewBox="0 0 24 24"><path d="M4 17l6-5-6-5M12 19h8"/></svg>Rodar um comando</button>
+      <button class="sug" onclick="sugerir('Resuma o README.md da pasta C:\\Users\\Main\\Desktop\\MCP')"><svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Ler e resumir</button>
+    </div>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const guarda = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
+
+let site = guarda.get('ponteSite'), est = null, proxy = null, enviando = false, abertos = new Set(), ultimaAssinatura = '';
+let vista = location.hash === '#conexoes' ? 'conexoes' : 'chat';
+let chats = [];          // lista do histórico (sem as mensagens)
+let chatAtual = null;    // { id, site, titulo, url, itens, vivo, base, baseAi, enviados }
+let novoChat = true;
+
+const ROTULO = { ok: 'concluída', erro: 'erro', executando: 'executando…', gerando: 'IA escrevendo…', aguardando: 'na fila', confirmar: 'aguardando você', limite: 'pausada (limite)' };
+const STATUS = { desconectado: 'desconectado', abrindo: 'abrindo…', pronto: 'conectado', precisa_voce: 'precisa de você' };
+const SIGLA = { deepseek: 'DS', qwen: 'Qw', gemini: 'G', aistudio: 'AI', zai: 'Z' };
+const ENDERECO = { deepseek: 'chat.deepseek.com', qwen: 'chat.qwen.ai', gemini: 'gemini.google.com', aistudio: 'aistudio.google.com', zai: 'chat.z.ai' };
+const ICO_SETA = '<svg class="ico seta" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
+const ICO_TOOL = '<svg class="ico" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>';
+const ICO_CHECK = '<svg class="ico check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>';
+const ICO_LIXO = '<svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+const icone = (id, tam = '') => `<span class="si si-${esc(id)} ${tam}">${esc(SIGLA[id] || String(id).slice(0, 2).toUpperCase())}</span>`;
+const nomeSite = id => est?.sites?.[id]?.nome || id;
+
+// ---------- tema, barra lateral, abas ----------
+const TEMAS = ['auto', 'light', 'dark'], NOME_TEMA = { auto: 'automático', light: 'claro', dark: 'escuro' };
+function aplicaTema(t) {
+  if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
+  $('temaTxt').textContent = 'Tema: ' + NOME_TEMA[t];
+}
+function tema() { const t = TEMAS[(TEMAS.indexOf(guarda.get('ponteTema') || 'auto') + 1) % 3]; guarda.set('ponteTema', t); aplicaTema(t); }
+aplicaTema(guarda.get('ponteTema') || 'auto');
+const celular = () => matchMedia('(max-width: 760px)').matches;
+function lateral() {
+  if (celular()) { document.body.classList.toggle('aberta-mobile'); return; }
+  document.body.classList.toggle('fechada');
+  guarda.set('ponteLateral', document.body.classList.contains('fechada') ? '0' : '1');
+}
+if (guarda.get('ponteLateral') === '0') document.body.classList.add('fechada');
+function irPara(v) {
+  vista = v;
+  history.replaceState(null, '', v === 'conexoes' ? '#conexoes' : location.pathname);
+  document.body.classList.remove('aberta-mobile');
+  render(true);
+}
+window.addEventListener('hashchange', () => irPara(location.hash === '#conexoes' ? 'conexoes' : 'chat'));
+function saudacao() { const h = new Date().getHours(); return h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; }
+
+function menu(e) { e.stopPropagation(); $('picker').classList.toggle('open'); }
+document.addEventListener('click', e => { if (!e.target.closest('.menu')) $('picker').classList.remove('open'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('picker').classList.remove('open'); });
+
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2600); }
+async function post(caminho, body) {
+  const r = await fetch(caminho, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'erro');
+  return j;
+}
+const api = (acao, body) => post('/api/ponte/' + acao, body);
+function auto(t) { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 240) + 'px'; }
+function tecla(e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); enviar(); } }
+
+function md(text) {
+  const parts = String(text || '').split(/```/);
+  return parts.map((p, i) => {
+    if (i % 2) return `<pre>${esc(p.replace(/^\w*\n/, ''))}</pre>`;
+    return p.split(/\n{2,}/).map(par => {
+      const lines = par.split('\n');
+      if (lines.every(l => /^\s*•\s/.test(l) || !l.trim())) return '<ul>' + lines.filter(l => l.trim()).map(l => `<li>${inline(l.replace(/^\s*•\s/, ''))}</li>`).join('') + '</ul>';
+      return par.trim() ? `<p>${lines.map(inline).join('<br>')}</p>` : '';
+    }).join('');
+  }).join('');
+}
+function inline(s) { return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>'); }
+
+function toolHtml(t, mi, ti, vivo) {
+  const key = mi + ':' + ti;
+  const curto = (t.nome || 'ferramenta').split('.').pop();
+  const srv = (t.nome || '').includes('.') ? t.nome.split('.')[0] : '';
+  const pendente = vivo && (t.estado === 'confirmar' || t.estado === 'limite');
+  const aberto = abertos.has(key) || pendente;
+  const params = t.params?.length ? `<div class="kv">${t.params.map(p => `<b>${esc(p.k)}</b><span>${esc(p.v)}</span>`).join('')}</div>` : '';
+  const res = t.resultado ? `<div class="res">${esc(t.resultado)}</div>` : '';
+  const confirm = pendente
+    ? `<div class="confirmbar"><span class="grow">${t.estado === 'limite' ? 'Pausado pelo limite de rodadas seguidas.' : 'Esta ação altera o seu PC. Revise os parâmetros antes de executar.'}</span><button class="btn acc" onclick="executar(${mi},${ti})">Executar</button></div>` : '';
+  return `<div class="tool ${esc(t.estado)} ${aberto ? 'open' : ''}">
+    <div class="th" onclick="alterna('${key}')">${ICO_TOOL}<span class="tn">${esc(curto)} ${srv ? `<small>· ${esc(srv)}</small>` : ''}</span><span class="badge ${esc(t.estado)}">${ROTULO[t.estado] || esc(t.estado)}</span>${ICO_SETA}</div>
+    <div class="tb">${params}${res || (params ? '' : '<span style="color:var(--mut)">sem detalhes</span>')}</div>${confirm}</div>`;
+}
+function alterna(k) { abertos.has(k) ? abertos.delete(k) : abertos.add(k); render(true); }
+
+// ---------- histórico ----------
+function novoId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+async function carregarChats() {
+  try { chats = await (await fetch('/api/chats', { signal: AbortSignal.timeout(8000) })).json(); } catch {}
+  renderChats();
+}
+function grupoDe(t) {
+  const d = new Date(t), hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+  const dias = Math.floor((hoje - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+  return dias <= 0 ? 'Hoje' : dias === 1 ? 'Ontem' : dias < 7 ? 'Últimos 7 dias' : dias < 30 ? 'Últimos 30 dias' : 'Mais antigas';
+}
+function renderChats() {
+  const q = ($('busca').value || '').trim().toLowerCase();
+  const lista = chats.filter(c => !q || (c.titulo || '').toLowerCase().includes(q));
+  if (!lista.length) { $('chats').innerHTML = `<div class="vazio-chats">${q ? 'Nada encontrado.' : 'Suas conversas aparecem aqui.'}</div>`; return; }
+  let h = '', g = '';
+  for (const c of lista) {
+    const gg = grupoDe(c.atualizadoEm);
+    if (gg !== g) { g = gg; h += `<div class="grp">${g}</div>`; }
+    h += `<div class="chat ${chatAtual?.id === c.id ? 'sel' : ''}" onclick="abrirChat('${esc(c.id)}')" title="${esc(c.titulo)} · ${esc(nomeSite(c.site))}">
+      ${icone(c.site)}<span class="t">${esc(c.titulo || 'Nova conversa')}</span>
+      <button class="del" onclick="event.stopPropagation(); excluirChat('${esc(c.id)}')" title="Excluir do histórico">${ICO_LIXO}</button></div>`;
+  }
+  $('chats').innerHTML = h;
+}
+async function abrirChat(id, manterVista) {
+  try {
+    const c = await (await fetch('/api/chats/um?id=' + encodeURIComponent(id))).json();
+    if (!c) { toast('Conversa não encontrada'); return carregarChats(); }
+    chatAtual = { ...c, vivo: false };
+    site = c.site; guarda.set('ponteSite', site); guarda.set('ponteChat', id);
+    novoChat = false; abertos.clear(); ultimaAssinatura = '';
+    if (!manterVista) irPara('chat');
+    renderChats();
+    const feed = $('feed'); feed.scrollTop = feed.scrollHeight;
+  } catch (e) { toast('Erro: ' + e.message); }
+}
+async function excluirChat(id) {
+  const c = chats.find(x => x.id === id);
+  if (!confirm(`Excluir "${c?.titulo || 'conversa'}" do histórico? (a conversa continua no site)`)) return;
+  try { await post('/api/chats/excluir', { id }); } catch (e) { return toast('Erro: ' + e.message); }
+  if (chatAtual?.id === id) { chatAtual = null; guarda.set('ponteChat', null); novoChat = true; }
+  carregarChats(); render(true);
+}
+
+let salvarT = null, ultimoSalvo = '';
+function salvarChat() {
+  if (!chatAtual || !chatAtual.itens?.length) return;
+  const corpo = { id: chatAtual.id, site: chatAtual.site, titulo: chatAtual.titulo, url: chatAtual.url, itens: chatAtual.itens };
+  const ass = JSON.stringify(corpo);
+  if (ass === ultimoSalvo) return;
+  clearTimeout(salvarT);
+  salvarT = setTimeout(async () => {
+    try { await post('/api/chats/salvar', corpo); ultimoSalvo = ass; carregarChats(); } catch {}
+  }, 700);
+}
+
+/** Junta o que já estava salvo com o que a página do site mostra agora. */
+function itensAtuais() {
+  if (!chatAtual) return [];
+  if (!chatAtual.vivo || chatAtual.site !== site) return chatAtual.itens || [];
+  const vivos = est?.conversa?.itens || [];
+  const usuarios = vivos.filter(x => x.tipo === 'usuario');
+  const manter = new Set(usuarios.slice(Math.max(0, usuarios.length - chatAtual.enviados)));
+  const novos = vivos.filter(x => x.tipo === 'usuario' ? manter.has(x) : x.indice >= chatAtual.baseAi);
+  const itens = [...chatAtual.base, ...novos];
+  // a mensagem que acabou de ser enviada aparece na hora
+  if (chatAtual.pendente && !usuarios.slice(-1).some(u => u.texto === chatAtual.pendente)) itens.push({ tipo: 'usuario', texto: chatAtual.pendente });
+  else chatAtual.pendente = null;
+  return itens;
+}
+
+// ---------- desenho ----------
+function render(force) {
+  const main = $('main');
+  main.classList.toggle('con', vista === 'conexoes');
+  $('navCon').classList.toggle('sel', vista === 'conexoes');
+  $('voltarChat').style.display = vista === 'conexoes' ? '' : 'none';
+  if (!est) return;
+  const sites = Object.entries(est.sites);
+  const ligados = sites.filter(([, s]) => s.status === 'pronto').length;
+  $('cntCon').textContent = `${ligados}/${sites.length}`;
+  $('menu').innerHTML = '<div class="lbl">Assistente</div>' + sites.map(([id, s]) => `
+    <button class="opt ${id === site ? 'sel' : ''}" onclick="escolher('${id}')">
+      ${icone(id, 'm')}<div class="nm"><b>${esc(s.nome)}</b><span>${STATUS[s.status] || esc(s.status)}</span></div>${ICO_CHECK}
+    </button>`).join('') + `<div style="border-top:1px solid var(--line);margin:6px 4px 0;padding-top:6px"><button class="opt" onclick="irPara('conexoes')"><div class="nm"><b>Gerenciar conexões…</b></div></button></div>`;
+  if (vista === 'conexoes') { renderConexoes(); return; }
+
+  const s = site && est.sites[site];
+  $('titulo').textContent = s ? s.nome : 'Escolha um assistente';
+  $('pickerIc').innerHTML = s ? icone(site) : '';
+  $('pillIc').innerHTML = s ? icone(site) : '';
+  $('pillTxt').textContent = s ? s.nome : '—';
+  $('pillDot').className = 'dot ' + (s ? s.status : '');
+  const vivo = !!chatAtual?.vivo && chatAtual.site === site;
+  const conv = vivo ? est.conversa : null;
+  let st = s ? (STATUS[s.status] || s.status) : '—', cls = s ? s.status : '';
+  if (conv?.executando) { st = 'executando ferramenta…'; cls = 'abrindo'; }
+  else if (conv?.escrevendo && s?.status === 'pronto') { st = 'respondendo…'; cls = 'abrindo'; }
+  $('status').innerHTML = `<span class="dot ${cls}"></span><span>${esc(st)}</span>`;
+
+  let b = '';
+  if (!est.disponivel) b = `<div class="banner bad"><span class="grow"><b>Ponte não instalada.</b> ${esc(est.motivo)}</span></div>`;
+  else if (s?.status === 'precisa_voce') b = `<div class="banner warn"><span class="grow"><b>${esc(s.nome)} precisa de você:</b> ${esc(s.motivo)} <span class="mut">Depois volte aqui — a janela some sozinha.</span></span><button class="btn" onclick="janela(true)">Mostrar janela</button></div>`;
+  else if (s && s.status === 'desconectado') b = `<div class="banner warn"><span class="grow">O ${esc(s.nome)} não está conectado.</span><button class="btn acc" onclick="irPara('conexoes')">Abrir Conexões</button></div>`;
+  $('banner').innerHTML = b;
+
+  const itens = itensAtuais();
+  if (vivo && itens.length) {
+    // guarda a conversa: título = 1ª mensagem; endereço = o da conversa no site
+    if (!chatAtual.titulo || chatAtual.titulo === 'Nova conversa') { const u = itens.find(x => x.tipo === 'usuario'); if (u) chatAtual.titulo = u.texto.split('\n')[0].slice(0, 80); }
+    if (est.conversa?.url) chatAtual.url = est.conversa.url;
+    chatAtual.itens = itens;
+    salvarChat();
+  }
+  const vazio = !itens.length;
+  main.classList.toggle('vazio', vazio);
+  $('leitura').style.display = chatAtual && !vivo && !vazio ? '' : 'none';
+  if (vazio) {
+    $('saudacao').textContent = saudacao();
+    $('heroSub').textContent = s ? `Nova conversa com o ${s.nome} · as ferramentas do seu PC estão prontas.` : 'Escolha um assistente para começar.';
+  }
+  const escrevendo = vivo && (conv?.escrevendo || chatAtual?.pendente);
+  const ass = JSON.stringify(itens) + (escrevendo ? 1 : 0) + vivo + [...abertos].join();
+  if (!force && ass === ultimaAssinatura) return;
+  ultimaAssinatura = ass;
+  const feed = $('feed'), noFim = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 80;
+  if (vazio) { $('lista').innerHTML = ''; return; }
+  const sid = chatAtual?.site || site, nome = esc(nomeSite(sid));
+  let h = '';
+  itens.forEach((it, pos) => {
+    if (it.tipo === 'usuario') { h += `<div class="msg usuario"><div class="bubble">${esc(it.texto)}</div></div>`; return; }
+    let corpo = '';
+    const ferr = it.ferramentas || [];
+    const partes = String(it.texto || '').split(/\[\[ferramenta:(\d+)\]\]/);
+    partes.forEach((p, k) => { if (k % 2) { const t = ferr[+p]; if (t) corpo += toolHtml(t, it.indice, +p, vivo); } else if (p.trim()) corpo += `<div class="md">${md(p)}</div>`; });
+    ferr.forEach((t, k) => { if (!new RegExp(`\\[\\[ferramenta:${k}\\]\\]`).test(it.texto)) corpo += toolHtml(t, it.indice, k, vivo); });
+    if (!corpo) return;
+    h += `<div class="msg ia"><div class="who">${icone(sid)}${nome}</div>${corpo}</div>`;
+  });
+  if (escrevendo && itens[itens.length - 1]?.tipo === 'usuario') h += `<div class="msg ia"><div class="who">${icone(sid)}${nome}</div><div class="typing"><i></i><i></i><i></i></div></div>`;
+  $('lista').innerHTML = h;
+  if (noFim || force) feed.scrollTop = feed.scrollHeight;
+}
+
+function renderConexoes() {
+  const sites = Object.entries(est.sites);
+  const nav = est.navegador === 'aberto';
+  let h = `<h2>Conexões</h2><p>Conecte os assistentes e acompanhe o proxy MCP e o navegador da ponte.</p>`;
+  h += `<div class="grupo">Serviços</div>
+    <div class="linha"><div class="ic"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01"/></svg></div>
+      <div class="nm"><b>Proxy MCP</b><span>${proxy ? (proxy.sessionActive ? `Conectado · ${proxy.toolCount} ferramentas · ${esc(proxy.sseUrl)}` : 'Desconectado — rode o iniciar-proxy.bat') : 'verificando…'}</span></div>
+      <span class="estado"><span class="dot ${proxy?.sessionActive ? 'pronto' : 'precisa_voce'}"></span>${proxy?.sessionActive ? 'ativo' : 'parado'}</span>
+      <a class="ghost" href="/monitor" target="_blank">Monitor</a></div>
+    <div class="linha"><div class="ic"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
+      <div class="nm"><b>Navegador da ponte</b><span>${!est.disponivel ? esc(est.motivo) : nav ? (est.janelaVisivel ? 'Aberto · janela na tela' : 'Aberto · escondido fora da tela') : 'Fechado — abre sozinho quando você conecta um assistente'}</span></div>
+      <span class="estado"><span class="dot ${nav ? 'pronto' : ''}"></span>${nav ? 'aberto' : 'fechado'}</span>
+      ${nav ? `<button class="ghost" onclick="janela(${!est.janelaVisivel})">${est.janelaVisivel ? 'Esconder janela' : 'Mostrar janela'}</button><button class="ghost" onclick="fecharNavegador()">Fechar</button>` : ''}</div>`;
+  h += `<div class="grupo">Assistentes</div><div class="cards">`;
+  for (const [id, s] of sites) {
+    const pronto = s.status === 'pronto', abrindo = s.status === 'abrindo';
+    h += `<div class="card ${id === site ? 'sel' : ''}">
+      <div class="card-h">${icone(id, 'g')}<div class="nm"><b>${esc(s.nome)}</b><span>${esc(ENDERECO[id] || '')}</span></div></div>
+      <span class="estado"><span class="dot ${s.status}"></span>${STATUS[s.status] || esc(s.status)}</span>
+      ${s.motivo ? `<div class="motivo">${esc(s.motivo)}</div>` : ''}
+      <div class="acoes">
+        ${pronto ? `<button class="btn acc" onclick="usar('${id}')">Usar no chat</button>` : `<button class="btn acc" ${abrindo ? 'disabled' : ''} onclick="conectar('${id}')">${abrindo ? 'Abrindo…' : s.status === 'precisa_voce' ? 'Verificar de novo' : 'Conectar'}</button>`}
+        ${s.status !== 'desconectado' ? `<button class="ghost" onclick="janela(true, '${id}')">Mostrar janela</button>` : ''}
+      </div></div>`;
+  }
+  h += `</div><div class="nota">Ao conectar, a janela do navegador da ponte aparece para você entrar na sua conta (só na primeira vez). Atenção: automatizar esses sites pode violar os termos de uso deles e levar à suspensão da conta.</div>`;
+  $('conLista').innerHTML = h;
+}
+
+// ---------- atualização ----------
+let atualizando = false;
+async function atualizar() {
+  if (atualizando) return;
+  atualizando = true;
+  try { await atualizarAgora(); } finally { atualizando = false; }
+}
+async function atualizarAgora() {
+  try {
+    const r = await fetch('/api/ponte/estado' + (site ? '?site=' + site : ''), { signal: AbortSignal.timeout(15000) });
+    est = await r.json();
+    if (!site || !est.sites[site]) site = Object.keys(est.sites)[0];
+    if (!atualizarAgora.feito) { atualizarAgora.feito = true; renderChats(); }
+    render();
+  } catch { /* monitor reiniciando */ }
+  try {
+    proxy = await (await fetch('/api/status', { signal: AbortSignal.timeout(8000) })).json();
+    $('proxyDot').className = 'dot ' + (proxy.sessionActive ? 'pronto' : 'precisa_voce');
+    $('proxyTxt').textContent = proxy.sessionActive ? `Proxy MCP · ${proxy.toolCount} ferramentas` : 'Proxy MCP desconectado';
+  } catch {}
+}
+
+// ---------- ações ----------
+function escolher(id) {
+  $('picker').classList.remove('open');
+  if (id === site && vista === 'chat') return;
+  site = id; guarda.set('ponteSite', id);
+  if (chatAtual && chatAtual.site !== id) { chatAtual = null; guarda.set('ponteChat', null); novoChat = true; renderChats(); }
+  ultimaAssinatura = ''; abertos.clear(); irPara('chat'); atualizar();
+}
+function usar(id) { escolher(id); if (vista !== 'chat') irPara('chat'); }
+async function conectar(id) { toast('Abrindo o navegador da ponte…'); try { await api('conectar', { site: id }); } catch (e) { toast('Erro: ' + e.message); } atualizar(); }
+async function janela(m, id) { try { await api('janela', { site: id || site, mostrar: m }); } catch (e) { toast('Erro: ' + e.message); } atualizar(); }
+async function fecharNavegador() { try { await api('fechar'); toast('Navegador da ponte fechado'); } catch (e) { toast('Erro: ' + e.message); } atualizar(); }
+function novaConversa() {
+  chatAtual = null; guarda.set('ponteChat', null); novoChat = true;
+  ultimaAssinatura = ''; abertos.clear(); $('lista').innerHTML = '';
+  irPara('chat'); renderChats(); $('txt').focus();
+}
+function sugerir(t) { $('txt').value = t; auto($('txt')); $('txt').focus(); }
+async function executar(mi, ti) { try { await api('executar', { site, msg: mi, tool: ti }); toast('Executando…'); } catch (e) { toast('Erro: ' + e.message); } }
+async function enviar() {
+  const t = $('txt').value.trim();
+  if (!t || enviando || !site) return;
+  if (est?.sites?.[site]?.status === 'desconectado') { toast(`Conecte o ${nomeSite(site)} primeiro`); irPara('conexoes'); return; }
+  enviando = true; $('sendBtn').disabled = true;
+  $('txt').value = ''; auto($('txt'));
+  try {
+    if (!chatAtual) {
+      chatAtual = { id: novoId(), site, titulo: t.split('\n')[0].slice(0, 80), url: '', itens: [], vivo: true, base: [], baseAi: 0, enviados: 0 };
+      guarda.set('ponteChat', chatAtual.id);
+    } else if (!chatAtual.vivo) {
+      // retoma uma conversa salva: abre o endereço dela no site
+      toast('Retomando a conversa…');
+      await api('abrir', { site: chatAtual.site, url: chatAtual.url });
+      chatAtual.vivo = true;
+      chatAtual.base = chatAtual.itens || [];
+      chatAtual.baseAi = chatAtual.url ? chatAtual.base.filter(x => x.tipo === 'ia').length : 0;
+      chatAtual.enviados = 0;
+      novoChat = false;
+    }
+    chatAtual.enviados++;
+    chatAtual.pendente = t;
+    render(true);
+    await api('enviar', { site, texto: t, novo: novoChat });
+    novoChat = false;
+  } catch (e) {
+    toast('Não enviou: ' + e.message); $('txt').value = t;
+    if (chatAtual) { chatAtual.enviados = Math.max(0, chatAtual.enviados - 1); chatAtual.pendente = null; }
+  }
+  enviando = false; $('sendBtn').disabled = false; atualizar();
+}
+
+// ---------- início ----------
+$('saudacao').textContent = saudacao();
+(async () => {
+  await carregarChats();
+  const ult = guarda.get('ponteChat');
+  if (ult && chats.some(c => c.id === ult)) await abrirChat(ult, true);
+  render(true);
+  atualizar();
+  setInterval(atualizar, 900);
+})();
+</script>
+</body>
+</html>

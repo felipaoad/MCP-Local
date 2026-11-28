@@ -1,0 +1,9 @@
+{
+  "name": "mcp-local",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MCP Local: proxy + monitor + chat (ponte com os sites de IA)",
+  "main": "monitor.js",
+  "scripts": { "start": "node monitor.js" },
+  "dependencies": { "playwright": "^1.56.0" }
+}

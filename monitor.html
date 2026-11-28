@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor MCP Local</title>
+<style>
+  :root { --bg:#0f1115; --card:#171a21; --line:#262b36; --txt:#e6e8ee; --mut:#8a93a6; --ok:#22c55e; --bad:#ef4444; --warn:#f59e0b; --acc:#60a5fa; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.5 system-ui,Segoe UI,sans-serif; background:var(--bg); color:var(--txt); }
+  header { padding:18px 24px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  h1 { font-size:18px; margin:0; }
+  .url { font-family:Consolas,monospace; color:var(--mut); }
+  main { padding:20px 24px; display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; }
+  .card h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--mut); margin:0 0 12px; }
+  .wide { grid-column:1/-1; }
+  .row { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--line); gap:12px; }
+  .row:last-child { border:0; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:8px; vertical-align:middle; }
+  .ok{background:var(--ok)} .bad{background:var(--bad)} .warn{background:var(--warn)}
+  .big { font-size:28px; font-weight:600; }
+  .srv { font-family:Consolas,monospace; font-size:12px; color:var(--mut); word-break:break-all; }
+  .tools { display:grid; gap:6px; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); }
+  .tool { border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+  .tool b { font-family:Consolas,monospace; font-size:13px; color:var(--acc); }
+  .tool p { margin:4px 0 0; font-size:12px; color:var(--mut); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  input[type=search], textarea { width:100%; background:#0b0d11; color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:8px; font:inherit; }
+  textarea { font-family:Consolas,monospace; min-height:70px; }
+  button { background:var(--acc); color:#0b0d11; border:0; border-radius:6px; padding:8px 14px; font-weight:600; cursor:pointer; }
+  button.sec { background:transparent; color:var(--txt); border:1px solid var(--line); }
+  pre { background:#0b0d11; border:1px solid var(--line); border-radius:6px; padding:10px; max-height:220px; overflow:auto; font-size:12px; white-space:pre-wrap; margin:8px 0 0; }
+  .log { font-family:Consolas,monospace; font-size:12px; color:var(--mut); max-height:220px; overflow:auto; }
+  .grp { margin:14px 0 6px; font-weight:600; }
+  .hint { color:var(--mut); font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Monitor MCP Local</h1>
+  <span id="overall"><span class="dot warn"></span>carregando…</span>
+  <span class="url" id="sseUrl"></span>
+  <span style="flex:1"></span>
+  <a href="/" style="color:var(--acc);text-decoration:none;margin-right:10px">← Voltar ao chat</a>
+  <button class="sec" onclick="refresh()">Atualizar ferramentas</button>
+</header>
+<main>
+  <section class="card">
+    <h2>Conexões</h2>
+    <div class="row"><span>Proxy (porta)</span><span id="proxyUp">—</span></div>
+    <div class="row"><span>Endpoint /health</span><span id="health">—</span></div>
+    <div class="row"><span>Canal SSE</span><span id="sse">—</span></div>
+    <div class="row"><span>Sessão MCP</span><span id="session">—</span></div>
+    <div class="row"><span>Última atualização</span><span id="updated">—</span></div>
+    <div class="row"><span>Último erro</span><span id="err" class="hint">—</span></div>
+  </section>
+
+  <section class="card">
+    <h2>Servidores no config.json</h2>
+    <div id="servers"></div>
+    <p class="hint" style="margin-top:12px">Adicionou/removeu servidor? Reinicie o proxy (feche e abra o <b>iniciar-proxy.bat</b>).</p>
+  </section>
+
+  <section class="card">
+    <h2>Ferramentas expostas</h2>
+    <div class="big" id="toolCount">0</div>
+    <div class="hint">ferramentas disponíveis pelo endpoint único</div>
+  </section>
+
+  <section class="card wide">
+    <h2>Ferramentas por servidor</h2>
+    <input type="search" id="filter" placeholder="Filtrar ferramentas…" oninput="renderTools()">
+    <div id="tools"></div>
+  </section>
+
+  <section class="card">
+    <h2>Desktop Commander — pastas permitidas</h2>
+    <p class="hint">Uma pasta por linha. Restringe leitura/escrita de arquivos (comandos de terminal continuam sem restrição). Vazio = acesso a todo o disco.</p>
+    <textarea id="dirs" placeholder="C:\Users\Main\Desktop\MCP"></textarea>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button onclick="saveDirs()">Aplicar</button>
+      <button class="sec" onclick="loadConfig()">Ver config atual</button>
+    </div>
+    <pre id="dcOut" hidden></pre>
+  </section>
+
+  <section class="card">
+    <h2>Testar ferramenta</h2>
+    <input type="search" id="callName" placeholder="nome da ferramenta (ex.: get_config)">
+    <textarea id="callArgs" style="margin-top:8px">{}</textarea>
+    <div style="margin-top:8px"><button onclick="callTool()">Executar</button></div>
+    <pre id="callOut" hidden></pre>
+  </section>
+
+  <section class="card">
+    <h2>Log</h2>
+    <div class="log" id="log"></div>
+  </section>
+</main>
+
+<script>
+let last = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pill = (ok, yes, no, warn) => `<span class="dot ${ok ? 'ok' : (warn ? 'warn' : 'bad')}"></span>${ok ? yes : no}`;
+
+async function poll() {
+  try {
+    const r = await fetch('/api/status');
+    last = await r.json();
+    render();
+  } catch {
+    $('overall').innerHTML = pill(false, '', 'monitor parado');
+  }
+}
+
+function render() {
+  const s = last;
+  const allOk = s.proxyUp && s.sseConnected && s.sessionActive;
+  $('overall').innerHTML = allOk ? pill(true, 'tudo operando') : (s.proxyUp ? pill(false, '', 'proxy no ar, sessão pendente', true) : pill(false, '', 'proxy offline'));
+  $('sseUrl').textContent = s.sseUrl;
+  $('proxyUp').innerHTML = pill(s.proxyUp, 'respondendo', 'sem resposta');
+  $('health').innerHTML = s.health ? pill(true, esc(s.health)) : pill(false, '', s.proxyUp ? 'não exposto' : '—', s.proxyUp);
+  $('sse').innerHTML = pill(s.sseConnected, 'conectado', 'desconectado');
+  $('session').innerHTML = pill(s.sessionActive, s.serverInfo ? esc(s.serverInfo.name + ' ' + (s.serverInfo.version || '')) : 'ativa', 'inativa');
+  $('updated').textContent = s.lastToolsUpdate ? new Date(s.lastToolsUpdate).toLocaleTimeString('pt-BR') : '—';
+  $('err').textContent = s.lastError || '—';
+  $('toolCount').textContent = s.toolCount;
+  $('servers').innerHTML = s.configError ? `<span class="hint">${esc(s.configError)}</span>` :
+    s.servers.map(v => {
+      const n = (s.toolGroups[v.name] || []).length;
+      return `<div class="row"><div><b>${esc(v.name)}</b> <span class="hint">· ${esc(v.type)}</span><div class="srv">${esc(v.target)}</div></div>
+              <span>${pill(n > 0, n + ' ferram.', s.sessionActive ? '0 ferram.' : '—', !s.sessionActive)}</span></div>`;
+    }).join('') || '<span class="hint">nenhum servidor configurado</span>';
+  $('log').innerHTML = s.log.map(esc).join('<br>');
+  renderTools();
+}
+
+function renderTools() {
+  if (!last) return;
+  const f = $('filter').value.toLowerCase();
+  const html = Object.entries(last.toolGroups).map(([g, list]) => {
+    const items = list.filter(t => !f || t.name.toLowerCase().includes(f) || t.description.toLowerCase().includes(f));
+    if (!items.length) return '';
+    return `<div class="grp">${esc(g)} <span class="hint">(${items.length})</span></div><div class="tools">` +
+      items.map(t => `<div class="tool" title="${esc(t.description)}" onclick="$('callName').value='${esc(t.name)}'"><b>${esc(t.name)}</b><p>${esc(t.description)}</p></div>`).join('') + '</div>';
+  }).join('');
+  $('tools').innerHTML = html || '<p class="hint">Nenhuma ferramenta ainda. Verifique se o proxy está rodando.</p>';
+}
+
+async function api(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || 'erro');
+  return j;
+}
+const textOf = res => (res.content || []).map(c => c.text ?? JSON.stringify(c)).join('\n') || JSON.stringify(res, null, 2);
+function findTool(base) {
+  const all = Object.values(last?.toolGroups || {}).flat();
+  return (all.find(t => t.name === base) || all.find(t => t.name.endsWith(base)) || {}).name || base;
+}
+
+async function refresh() { await api('/api/refresh'); setTimeout(poll, 800); }
+
+async function loadConfig() {
+  const out = $('dcOut'); out.hidden = false; out.textContent = 'consultando…';
+  try { out.textContent = textOf(await api('/api/call', { name: findTool('get_config') })); }
+  catch (e) { out.textContent = 'Erro: ' + e.message; }
+}
+
+async function saveDirs() {
+  const dirs = $('dirs').value.split('\n').map(s => s.trim()).filter(Boolean);
+  if (!dirs.length && !confirm('Lista vazia libera acesso a TODO o sistema de arquivos. Continuar?')) return;
+  const out = $('dcOut'); out.hidden = false; out.textContent = 'aplicando…';
+  try { out.textContent = textOf(await api('/api/call', { name: findTool('set_config_value'), args: { key: 'allowedDirectories', value: dirs } })); }
+  catch (e) { out.textContent = 'Erro: ' + e.message; }
+}
+
+async function callTool() {
+  const out = $('callOut'); out.hidden = false; out.textContent = 'executando…';
+  try {
+    const args = JSON.parse($('callArgs').value || '{}');
+    out.textContent = textOf(await api('/api/call', { name: $('callName').value.trim(), args }));
+  } catch (e) { out.textContent = 'Erro: ' + e.message; }
+}
+
+poll();
+setInterval(poll, 3000);
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "autoInsert": true,
+  "autoSubmit": true,
+  "autoExecute": true,
+  "autoInstructions": true,
+  "confirmRiskyTools": false,
+  "safeFolders": [
+    "C:\\"
+  ],
+  "maxAutoRounds": 20,
+  "autoInsertDelay": 1,
+  "autoSubmitDelay": 1,
+  "autoExecuteDelay": 0,
+  "customInstructionsEnabled": false,
+  "customInstructions": "",
+  "disabledTools": [],
+  "toolReminder": true,
+  "maxResultChars": 12000,
+  "checker": true,
+  "checkerMaxContinuar": 3,
+  "maxResultCharsPorSite": {
+    "chatgpt": 12000,
+    "deepseek": 40000,
+    "qwen": 40000,
+    "gemini": 30000,
+    "aistudio": 60000,
+    "zai": 30000
+  }
+}
